@@ -1,1 +1,0 @@
-This code creates a Bot named "ChatBuddy" which chats with the "user_message" and tells them the time.
