@@ -1,1 +1,1 @@
-This code creates files(comments), that we can create.
+This code generates historical events on the day and month we speccifically chose.

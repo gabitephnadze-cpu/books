@@ -1,42 +1,33 @@
-import os
-from textblob import TextBlob
+import requests
+import streamlit as st
+import wikipedia
 
+st.title('Historical Events')
+st.write('Enter a date')
 
-def main():
-    folder = create_comments_folder()
-    save_comments(folder)
-    analyze_comments(folder)
+month = st.number_input('Enter the month', min_value=1, max_value=12)
+day = st.number_input('Enter the day', min_value=1, max_value=31, step=1)
 
-# ეს ფუქნცია ქმნის ფოლდერს
-def create_comments_folder():
-    folder_name = 'comments'
-    os.makedirs(folder_name, exist_ok=True)
-    return folder_name
+if st.button('Show events'):
+    url = f'https://history.muffinlabs.com/date/{month}/{day}'
+    response = requests.get(url)
+    data = response.json()
+    events = data['data']['Events']
 
+    if events:
+        st.subheader(f'Historical events on {month}/{day}')
 
-def save_comments(folder_name):
-    print("Enter comments(type 'done' to finish):")
-    count = 1
-    
-    while True:
-        comment = input(f'comment{count}:')
-        if comment.lower() == 'done':
-            break
-            with open (f"{folder_name}/comment_{count}.txt", 'w') as file:
-                file.write(comment)
-            count += 1
-    
-    
-def analyze_comments(folder_name, sensitivity=0.3):
-    for filename in os.listdir(folder_name):
-        filepath = os.path.join(folder_name, filename)
-        with open(filepath, 'r') as file:
-            text = text.read()
-            score = TextBlob(text).sentiment.polarity
-            if score >= sensitivity:
-                verdict = "User likes the product."
-            elif score <= -sensitivity:
-                verdict = "User dislikes the product"
-            else:
-                verdict = "Neutral"
-            print(f'{filename}: {verdict} (score: {score:.2f})')
+        for event in events:
+            st.write(f"**Year:** {event['year']}")
+            st.write(f"**Description:** {event['text']}")
+
+            if event.get('links'):
+                st.write(f"Link: {event['links'][0]['link']}")
+                
+                results = wikipedia.search(event['text'], results=1)
+            if results:
+                page = wikipedia.page(results[0])
+                if page.images:
+                    st.image(page.images[0], width=400)
+                    
+            st.divider()
