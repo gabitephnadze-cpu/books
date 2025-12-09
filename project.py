@@ -1,33 +1,51 @@
-import requests
-import streamlit as st
-import wikipedia
+import random
 
-st.title('Historical Events')
-st.write('Enter a date')
+moves = {
+    'rock': '🗿',
+    'paper': '🧾',
+    'scissors': '✂️'
+}
 
-month = st.number_input('Enter the month', min_value=1, max_value=12)
-day = st.number_input('Enter the day', min_value=1, max_value=31, step=1)
+class RockPaperScissors:
+    def __init__(self):
+        self.moves = moves
+        self.valid_moves = list(self.moves.keys())
+        print('Welcome to the game!')
+        print("Type 'exit' to quit the game")
 
-if st.button('Show events'):
-    url = f'https://history.muffinlabs.com/date/{month}/{day}'
-    response = requests.get(url)
-    data = response.json()
-    events = data['data']['Events']
+    def play(self):
+        while True:
+            user_move = input('Choose rock, paper or scissors: ').lower()
+            
+            if user_move == 'exit':
+                print('Thanks for playing!')
+                break
+            
+            if user_move not in self.valid_moves:
+                print('Invalid move, Try again!')
+                continue
+            
+            computer_move = random.choice(self.valid_moves)
+            self.show_moves(user_move, computer_move)
+            self.determine_winner(user_move, computer_move)
 
-    if events:
-        st.subheader(f'Historical events on {month}/{day}')
+    def show_moves(self, user, ai):
+        print(f'You: {self.moves[user]}')
+        print(f'AI: {self.moves[ai]}')
 
-        for event in events:
-            st.write(f"**Year:** {event['year']}")
-            st.write(f"**Description:** {event['text']}")
+    def determine_winner(self, user, ai):
+        if user == ai:
+            print('It is a tie')
+        elif (
+            (user == 'rock' and ai == 'scissors') or
+            (user == 'scissors' and ai == 'paper') or
+            (user == 'paper' and ai == 'rock')
+        ):
+            print('You win')
+        else:
+            print('AI wins')
 
-            if event.get('links'):
-                st.write(f"Link: {event['links'][0]['link']}")
-                
-                results = wikipedia.search(event['text'], results=1)
-            if results:
-                page = wikipedia.page(results[0])
-                if page.images:
-                    st.image(page.images[0], width=400)
-                    
-            st.divider()
+
+if __name__ == '__main__':
+    game = RockPaperScissors()
+    game.play()

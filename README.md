@@ -1,1 +1,1 @@
-This code generates historical events on the day and month we speccifically chose.
+This code generates a rock, paper, scissors game which you can play with an AI.
