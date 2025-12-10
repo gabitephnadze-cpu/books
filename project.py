@@ -1,51 +1,100 @@
-import random
+from flask import Flask, Response, jsonify
 
-moves = {
-    'rock': '🗿',
-    'paper': '🧾',
-    'scissors': '✂️'
+app = Flask(__name__)
+
+quiz_data = {
+    "geography": [
+        {
+            "question": "What is the capital of France?",
+            "choices": ["Paris", "Rome", "Madrid"],
+            "answer": "Paris"
+        },
+        {
+            "question": "Which continent is Brazil in?",
+            "choices": ["Asia", "South America", "Europe"],
+            "answer": "South America"
+        },
+        {
+            "question": "What ocean borders Japan?",
+            "choices": ["Atlantic", "Pacific", "Indian"],
+            "answer": "Pacific"
+        }
+    ],
+    "history": [
+        {
+            "question": "Who was the first president of the United States?",
+            "choices": ["George Washington", "Abraham Lincoln", "Thomas Jefferson"],
+            "answer": "George Washington"
+        },
+        {
+            "question": "In which year did World War II end?",
+            "choices": ["1945", "1939", "1918"],
+            "answer": "1945"
+        },
+        {
+            "question": "What ancient civilization built the pyramids?",
+            "choices": ["Romans", "Greeks", "Egyptians"],
+            "answer": "Egyptians"
+        }
+    ],
+    "football": [
+        {
+            "question": "Which country won the 2018 FIFA World Cup?",
+            "choices": ["Brazil", "France", "Germany"],
+            "answer": "France"
+        },
+        {
+            "question": "Who has the most Ballon d'Or awards?",
+            "choices": ["Messi", "Ronaldo", "Modric"],
+            "answer": "Messi"
+        },
+        {
+            "question": "Which club does Mohamed Salah play for?",
+            "choices": ["Liverpool", "Real Madrid", "PSG"],
+            "answer": "Liverpool"
+        }
+    ],
+    "music": [
+        {
+            "question": "Who is known as the King of Pop?",
+            "choices": ["Michael Jackson", "Elvis Presley", "Prince"],
+            "answer": "Michael Jackson"
+        },
+        {
+            "question": "Which band released the song 'Hey Jude'?",
+            "choices": ["The Beatles", "Queen", "Pink Floyd"],
+            "answer": "The Beatles"
+        },
+        {
+            "question": "Which instrument has 88 keys?",
+            "choices": ["Piano", "Guitar", "Violin"],
+            "answer": "Piano"
+        }
+    ]
 }
 
-class RockPaperScissors:
-    def __init__(self):
-        self.moves = moves
-        self.valid_moves = list(self.moves.keys())
-        print('Welcome to the game!')
-        print("Type 'exit' to quit the game")
+@app.route('/')
+def home():
+    html = """
+    <h1>Welcome to the Quiz API</h1>
+    <p>Use the following endpoints to get the quiz questions: </p>
+    <ul>
+        <li>/quiz/geography</li>
+        <li>/quiz/history</li>
+        <li>/quiz/football</li>
+        <li>/quiz/music</li>
+    </ul>
+    <p>Example: <a href='/quiz/history'>/quiz/history</a></p>
+    """
+    return Response(html, mimetype='text/html')
 
-    def play(self):
-        while True:
-            user_move = input('Choose rock, paper or scissors: ').lower()
-            
-            if user_move == 'exit':
-                print('Thanks for playing!')
-                break
-            
-            if user_move not in self.valid_moves:
-                print('Invalid move, Try again!')
-                continue
-            
-            computer_move = random.choice(self.valid_moves)
-            self.show_moves(user_move, computer_move)
-            self.determine_winner(user_move, computer_move)
-
-    def show_moves(self, user, ai):
-        print(f'You: {self.moves[user]}')
-        print(f'AI: {self.moves[ai]}')
-
-    def determine_winner(self, user, ai):
-        if user == ai:
-            print('It is a tie')
-        elif (
-            (user == 'rock' and ai == 'scissors') or
-            (user == 'scissors' and ai == 'paper') or
-            (user == 'paper' and ai == 'rock')
-        ):
-            print('You win')
-        else:
-            print('AI wins')
-
+@app.route('/quiz/<category>')
+def get_quiz(category):
+    category = category.lower()
+    if category in quiz_data:
+        return jsonify(quiz_data[category])
+    else:
+        return jsonify({'error': 'Category not found'}) 
 
 if __name__ == '__main__':
-    game = RockPaperScissors()
-    game.play()
+    app.run(debug=True)

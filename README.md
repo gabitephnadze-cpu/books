@@ -1,1 +1,1 @@
-This code generates a rock, paper, scissors game which you can play with an AI.
+This code generates a football,history,geography or a music quiz.
