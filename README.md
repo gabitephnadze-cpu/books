@@ -1,1 +1,1 @@
-This code generates a QR code.
+This code generates and controls a web-site.
