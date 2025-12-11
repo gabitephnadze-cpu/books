@@ -1,69 +1,40 @@
-import qrcode
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.service import Service as ChromeService
+from selenium.webdriver.chrome.options import Options
+from webdriver_manager.chrome import ChromeDriverManager
+import time
 
-# def create_qr(text, filename, figure_color='black', backround_color='white', box_size=10, border=4):
-#     qr = qrcode.QRCode(
-#         version=1,
-#         box_size=box_size,
-#         border=border
-#     )
+options = Options()
+options.add_argument('--start-maximized')
+
+driver = webdriver.Chrome(service=ChromeService(ChromeDriverManager().install()), options=options)
+
+driver.get('https://quotes.toscrape.com/js/')
+time.sleep(3)
+
+login_button = driver.find_element(By.LINK_TEXT, 'Login')
+login_button.click()
+time.sleep(2)
+
+username_input = driver.find_element(By.ID, 'username')
+password_input = driver.find_element(By.ID, 'password')
+
+username_input.send_keys('user')
+password_input.send_keys('123')
+time.sleep(2)
+
+submit_button = driver.find_element(By.CSS_SELECTOR, "input[type='submit']")
+submit_button.click()
+time.sleep(3)
+
+quotes = driver.find_elements(By.CSS_SELECTOR, "div.quote span text")
+
+print()
+
+for quote in quotes:
+    print(quote.text)
     
-#     qr.add_data(text)
-#     qr.make(fit=True)
-    
-    
-#     img = qr.make_image(fill_color=figure_color, back_color=backround_color)
-#     img.save(filename)
-    
-# output_file = 'sample.png'
-# create_qr(
-#     text='www.google.com',
-#     filename=output_file,
-#     figure_color='red',
-#     backround_color='black',
-#     box_size=8,
-#     border=4
-# )
+print()
 
-
-
-
-
-
-class QRGenerator:
-    def __init__(self, text, filename, figure_color='black', backround_color='white', box_size=10, border=4):
-        self.text = text
-        self.filename = filename
-        self.figure_color = figure_color
-        self.backround_color = backround_color
-        self.box_size = box_size
-        self.border = border
-        
-        def create(self):
-            qr = qrcode.QRCode(
-                version=1,
-                box_size=self.box_size,
-                border=self.border
-            )
-            
-            qr.add_data(self.text)
-            qr.make(fit=True)
-            
-            img = qr.make_image(fill_color=self.figure_color, back_color=self.backround_color)
-            img.save(self.filename)
-            print(f'QR code save as {self.filename}')
-            return self.filename
-        
-def main():
-    qr = QRGenerator(
-        text='www.google.com',
-        filename='sample.png',
-        figure_color='blue',
-        backround_color='white',
-        box_size=8,
-        border=2
-    )
-    
-    qr.create()
-    
-if __name__ == '__main__':
-    main()
+driver.quit()
