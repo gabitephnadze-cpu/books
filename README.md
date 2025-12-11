@@ -1,1 +1,1 @@
-This code generates a football,history,geography or a music quiz.
+This code generates a QR code.
