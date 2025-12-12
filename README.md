@@ -1,1 +1,1 @@
-This code generates and controls a web-site.
+This code is a scraping of a book web-site.
