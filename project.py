@@ -1,40 +1,47 @@
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.service import Service as ChromeService
-from selenium.webdriver.chrome.options import Options
-from webdriver_manager.chrome import ChromeDriverManager
-import time
+import requests
+from bs4 import BeautifulSoup
+import csv
+import pandas as pd
 
-options = Options()
-options.add_argument('--start-maximized')
+# content = requests.get('https://books.toscrape.com/index.html')
+# content.encoding = 'utf-8'
+# soup = BeautifulSoup(content.text, 'html.parser')
 
-driver = webdriver.Chrome(service=ChromeService(ChromeDriverManager().install()), options=options)
+# print('Scraping page 1...')
 
-driver.get('https://quotes.toscrape.com/js/')
-time.sleep(3)
+# prices_html = soup.find_all('p', class_='price_color')
+# cleaned_prices = [float(i.text.strip('£')) for i in prices_html]
 
-login_button = driver.find_element(By.LINK_TEXT, 'Login')
-login_button.click()
-time.sleep(2)
+# titles_html = soup.find_all('h3')
+# book_titles = [i.a['title'] for i in titles_html]
 
-username_input = driver.find_element(By.ID, 'username')
-password_input = driver.find_element(By.ID, 'password')
+# csv_file = 'books.csv'
+# headers = ['title', 'price']
+# combined_data = list(zip(book_titles, cleaned_prices))
 
-username_input.send_keys('user')
-password_input.send_keys('123')
-time.sleep(2)
-
-submit_button = driver.find_element(By.CSS_SELECTOR, "input[type='submit']")
-submit_button.click()
-time.sleep(3)
-
-quotes = driver.find_elements(By.CSS_SELECTOR, "div.quote span text")
-
-print()
-
-for quote in quotes:
-    print(quote.text)
+# with open(csv_file, 'a', newline='', encoding='utf-8') as file:
+#     writer = csv.writer(file)
+#     writer.writerow(headers)
+#     writer.writerows(combined_data)
     
-print()
+# for page in range(2, 51):
+#     print(f'Scraping page {page}...')
+#     content = requests.get(f'https://books.toscrape.com/catalogue/page-{page}.html')    
+#     content.encoding = 'utf-8'
+#     soup = BeautifulSoup(content.text, 'html.parser')
 
-driver.quit()
+#     prices_html = soup.find_all('p', class_='price_color')
+#     cleaned_prices = [float(i.text.strip('£')) for i in prices_html]
+
+#     titles_html = soup.find_all('h3')
+#     book_titles = [i.a['title'] for i in titles_html]
+
+#     csv_file = 'books.csv'
+#     combined_data = list(zip(book_titles, cleaned_prices))
+
+#     with open(csv_file, 'a', newline='', encoding='utf-8') as file:
+#         writer = csv.writer(file)
+#         writer.writerows(combined_data)
+        
+data = pd.read_csv('books.csv')
+data.to_excel('books_data.xlsx')
